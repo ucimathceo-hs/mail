@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math CEO Mail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, a little nostalgic; a gift for high schoolers from their mentors.
+   IDEA: an old desktop mail program (dial-up, beveled buttons, CRT glow) delivering real postcards.
+   PICTURE: a pixel-art UCI mailbox with its flag popping up; later, pixel envelopes that open one by one.
+   COLOUR and TYPE: UCI blue #0064A4 and gold #FFD200 on deep navy desktop; Press Start 2P + VT323.
+   LAYOUT: one centered program window; home, name picker, password, then a card carousel inside it. */
+:root{--blue:#0064A4;--gold:#FFD200;--gold2:#d9ad00;--navy:#1B3D6D;--ink:#0b1d38;--sky:#cfe4f5;--paper:#ffffff;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--navy);color:var(--ink);font:22px/1.25 "VT323",ui-monospace,monospace;overflow-x:clip;
+  background-image:radial-gradient(#2a5a94 1.5px,transparent 1.6px);background-size:18px 18px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 2px,transparent 2px 4px)}
+.px{font-family:"Press Start 2P",ui-monospace,monospace;letter-spacing:0;line-height:1.5}
+.desk{min-height:100%;display:grid;place-items:center;padding:clamp(10px,3vw,36px) clamp(8px,3vw,36px)}
+.win{width:min(100%,1040px);background:var(--paper);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.bar{display:flex;align-items:center;gap:10px;background:var(--blue);color:var(--gold);padding:8px 10px;border-bottom:4px solid var(--ink)}
+.bar h2{margin:0;font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar i{width:22px;height:22px;background:var(--gold);border:3px solid var(--ink);display:grid;place-items:center;font:normal 11px "Press Start 2P",monospace;color:var(--ink)}
+.body{padding:clamp(16px,3.4vw,40px)}
+.scr{display:none}.scr.on{display:block;animation:pop .35s steps(4)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.center{text-align:center}
+h1{font-size:clamp(15px,4.4vw,30px);color:var(--blue);margin:0 0 14px;text-shadow:3px 3px 0 var(--gold)}
+.sub{font-size:clamp(20px,2.6vw,26px);margin:0 0 20px;color:#294a73}
+.btn{font:13px/1 "Press Start 2P",monospace;color:var(--ink);background:var(--gold);border:3px solid var(--ink);padding:14px 18px;min-height:48px;cursor:pointer;
+  box-shadow:inset -4px -4px 0 var(--gold2),inset 4px 4px 0 #fff3a6,4px 4px 0 var(--ink)}
+.btn:hover{filter:brightness(1.05)}.btn:active{transform:translate(3px,3px);box-shadow:inset 4px 4px 0 var(--gold2),1px 1px 0 var(--ink)}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:inset -4px -4px 0 #004a7a,inset 4px 4px 0 #3d8fd1,4px 4px 0 var(--ink)}
+.btn.ghost{background:#fff;box-shadow:inset -4px -4px 0 #c9d3e0,inset 4px 4px 0 #fff,4px 4px 0 var(--ink)}
+button:focus-visible,input:focus-visible,.stage:focus-visible{outline:4px dashed var(--blue);outline-offset:4px}
+/* home */
+.mailbox{width:min(330px,72vw);height:auto;display:block;margin:4px auto 10px;shape-rendering:crispEdges;image-rendering:pixelated}
+.flag{transform-origin:25.5px 16px;transform:rotate(90deg);animation:flag .9s steps(5) .5s forwards}
+@keyframes flag{60%{transform:rotate(-14deg)}to{transform:rotate(0)}}
+.box{animation:shake .5s steps(2) 1.3s 2}
+@keyframes shake{25%{transform:translateX(-.6px)}75%{transform:translateX(.6px)}}
+.letter{animation:bob 1.2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-1px)}}
+.spark{animation:blink 1s steps(1) infinite}.spark:nth-of-type(2n){animation-delay:.5s}
+@keyframes blink{50%{opacity:0}}
+.type{display:inline-block;overflow:hidden;white-space:nowrap;width:0;vertical-align:bottom;animation:type 1.4s steps(16) 1.4s forwards}
+@keyframes type{to{width:16ch}}
+.caret{display:inline-block;width:.6em;height:1em;background:var(--gold);vertical-align:-0.1em;margin-left:4px;animation:blink 1s steps(1) infinite}
+/* names */
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin:20px 0 8px}
+.name{display:flex;align-items:center;gap:12px;text-align:left;font-size:13px;line-height:1.4;padding:14px}
+.name svg{width:34px;flex:none;shape-rendering:crispEdges}
+.name small{display:block;font:20px/1 "VT323",monospace;margin-top:6px;color:#294a73}
+/* password */
+.pwbox{max-width:520px;margin:0 auto}
+label{display:block;font-size:13px;margin:22px 0 10px}
+.field{display:flex;gap:12px;flex-wrap:wrap}
+input{flex:1 1 220px;font:26px/1 "VT323",monospace;padding:10px 12px;min-height:52px;border:3px solid var(--ink);background:#eef5fb;color:var(--ink);box-shadow:inset 4px 4px 0 #c3d6ea}
+.hint{font-size:20px;color:#294a73;margin:12px 0 0}
+.err{color:#b3261e;min-height:28px;margin:14px 0 0;font-size:22px}
+.shake{animation:shake2 .4s steps(4)}@keyframes shake2{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.load{margin-top:18px;display:none}.load.on{display:block}
+.meter{height:26px;border:3px solid var(--ink);padding:3px;background:#fff}
+.meter b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--blue) 0 14px,transparent 14px 18px);transition:width .2s steps(3)}
+.back{margin-top:26px}
+/* inbox */
+.inbox-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.inbox-head h1{margin:0;font-size:clamp(13px,2.6vw,20px)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:6px 0 10px}
+.stage{position:relative;width:min(100%,900px,calc((100vh - 330px) * 1.294));aspect-ratio:1650/1275;cursor:pointer;outline:none}
+.card,.env,.flap{position:absolute}
+.card{inset:0;z-index:3;transform-origin:50% 100%;transform:translate(0,-4%) scale(.66);transition:transform .5s steps(6);border:3px solid var(--ink);background:#fff}
+.card img{display:block;width:100%;height:100%}
+.env{left:10%;width:80%;bottom:2%;height:70%;transition:transform .45s steps(5),opacity .45s steps(5)}
+.back-env{z-index:2;background:#e6eef7;border:3px solid var(--ink)}
+.front{z-index:4;clip-path:polygon(0 0,50% 36%,100% 0,100% 100%,0 100%);
+  background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(45deg,var(--blue) 0 14px,#fff 14px 22px,var(--gold) 22px 36px,#fff 36px 44px) border-box;
+  border:10px solid transparent;outline:3px solid var(--ink);outline-offset:-3px}
+.front .to{position:absolute;left:7%;bottom:12%;font-size:clamp(9px,1.6vw,15px);line-height:1.8}
+.front .to span{display:block;font:clamp(16px,2.6vw,26px)/1 "VT323",monospace;color:#294a73}
+.stamp{position:absolute;right:7%;bottom:12%;width:13%;shape-rendering:crispEdges}
+.flap{z-index:5;left:10%;width:80%;top:28%;height:27%;transform-origin:50% 0;
+  transition:transform .4s steps(5);clip-path:polygon(0 0,100% 0,50% 100%);background:var(--blue)}
+.flap::after{content:"";position:absolute;inset:6px 10px auto;height:calc(100% - 14px);clip-path:polygon(0 0,100% 0,50% 100%);background:#1474b5}
+.seal{position:absolute;z-index:6;left:50%;top:calc(28% + 27% - 7%);width:11%;translate:-50% 0;shape-rendering:crispEdges;transition:opacity .2s steps(2)}
+.tap{position:absolute;z-index:7;left:0;right:0;top:15%;text-align:center;font-size:clamp(10px,1.8vw,15px);color:var(--blue);animation:blink 1s steps(1) infinite}
+.s1 .flap{transform:rotateX(180deg)}.s1 .seal,.s1 .tap{opacity:0}
+.s2 .flap{z-index:1}
+.s2 .card{transform:translate(0,-32%) scale(.66)}
+.s3 .env{transform:translateY(80%);opacity:0}
+.s3 .card{transform:none;z-index:8;box-shadow:6px 6px 0 var(--ink)}
+.nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);margin-top:6px;flex-wrap:wrap}
+.nav .btn{width:60px;padding:0;display:grid;place-items:center;height:52px}
+.nav .btn svg{width:22px;shape-rendering:crispEdges}
+.nav .btn:disabled{opacity:.4;cursor:default}
+.count{font-size:13px;min-width:7ch;text-align:center}
+.dots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.dot{width:36px;height:28px;padding:0;border:3px solid var(--ink);background:#fff;cursor:pointer;position:relative}
+.dot::after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,50% 60%,100% 0,100% 18%,50% 78%,0 18%);background:var(--ink)}
+.dot.read{background:var(--gold)}.dot.cur{outline:3px solid var(--blue);outline-offset:2px}
+.done{text-align:center;color:var(--blue);font-size:12px;margin-top:14px;min-height:20px}
+.zoom{position:fixed;inset:0;z-index:40;background:rgba(11,29,56,.92);display:none;overflow:auto;padding:16px}
+.zoom.on{display:grid;place-items:center}
+.zoom img{width:min(1400px,100%);border:4px solid var(--gold)}
+.zoom .btn{position:fixed;top:12px;right:12px}
+@media (max-width:600px){body{font-size:20px}.names{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.name{font-size:11px;padding:10px;gap:8px}.name svg{width:26px}.bar h2{font-size:11px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.flag{transform:none}.type{width:16ch}}
+</style>
+</head>
+<body>
+<div class="desk">
+<main class="win">
+  <div class="bar"><h2 class="px">MATH_CEO_MAIL.EXE</h2><i aria-hidden="true">_</i><i aria-hidden="true">x</i></div>
+  <div class="body">
+
+    <section class="scr on center" id="home">
+      <svg class="mailbox" id="mb" viewBox="0 -8 34 38" role="img" aria-label="Pixel mailbox with its flag up"></svg>
+      <h1 class="px"><span class="type">YOU'VE GOT MAIL!</span><span class="caret"></span></h1>
+      <p class="sub">Postcards from your Math CEO mentors are waiting. Fall 2026.</p>
+      <button class="btn" id="go">CHECK MAIL &gt;</button>
+    </section>
+
+    <section class="scr" id="who">
+      <h1 class="px">WHO ARE YOU?</h1>
+      <p class="sub" style="margin:0">Pick your name to find your mailbox.</p>
+      <div class="names" id="names"></div>
+      <button class="btn ghost back" data-to="home">&lt; BACK</button>
+    </section>
+
+    <section class="scr" id="pw">
+      <div class="pwbox">
+        <h1 class="px" id="hi">HI!</h1>
+        <p class="sub" id="pwsub">Enter your secret password to unlock your mail.</p>
+        <form id="pwform" autocomplete="off">
+          <label class="px" for="pass">PASSWORD:</label>
+          <div class="field">
+            <input id="pass" type="password" autocapitalize="none" spellcheck="false" required>
+            <button class="btn blue" id="unlock">UNLOCK</button>
+          </div>
+        </form>
+        <p class="hint">Your password looks like word-word-number. Forgot it? Ask your Math CEO coordinator.</p>
+        <p class="err" id="err" role="alert"></p>
+        <div class="load" id="load"><p class="px" style="font-size:12px" id="loadtxt">DIALING UP...</p><div class="meter"><b id="bar"></b></div></div>
+        <button class="btn ghost back" data-to="who">&lt; NOT ME</button>
+      </div>
+    </section>
+
+    <section class="scr" id="mail">
+      <div class="inbox-head">
+        <h1 class="px" id="inboxt">INBOX</h1>
+        <button class="btn ghost" id="logout">LOG OUT</button>
+      </div>
+      <div class="track" id="track" tabindex="-1"></div>
+      <div class="nav">
+        <button class="btn" id="prev" aria-label="Previous postcard"><svg viewBox="0 0 7 9"><path d="M5 0h2v9H5zM3 2h2v5H3zM1 3h2v3H1zM0 4h1v1H0z" fill="#0b1d38"/></svg></button>
+        <span class="count px" id="count">1 / 1</span>
+        <button class="btn" id="next" aria-label="Next postcard"><svg viewBox="0 0 7 9"><path d="M0 0h2v9H0zM2 2h2v5H2zM4 3h2v3H4zM6 4h1v1H6z" fill="#0b1d38"/></svg></button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <p class="done px" id="done"></p>
+    </section>
+
+  </div>
+</main>
+</div>
+<div class="zoom" id="zoom"><button class="btn" id="zclose">CLOSE X</button><img id="zimg" alt=""></div>
+
+<script>
+{
+const S=[{"id":"abby","name":"Abby"},{"id":"annia","name":"Annia"},{"id":"azul","name":"Azul"},{"id":"bryce","name":"Bryce"},{"id":"jennie","name":"Jennie"},{"id":"leo","name":"Leo"},{"id":"marlee","name":"Marlee"},{"id":"mr-muro","name":"Mr. Muro"},{"id":"ricky","name":"Ricky"}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={K:'#0b1d38',B:'#0064A4',L:'#3d8fd1',N:'#004a7a',G:'#FFD200',Y:'#d4a800',P:'#8a96a8',Q:'#5b6678',E:'#ffffff'};
+const R=(list)=>list.map(([c,x,y,w,h])=>`<rect fill="${C[c]||c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
+
+// pixel mailbox
+$('mb').innerHTML=
+ R([['rgba(11,29,56,.25)',7,29,20,1],['K',13,18,6,11],['P',14,18,4,11],['Q',17,18,1,11],['K',11,28,10,1]])+
+ '<g class="box">'+R([['K',8,4,12,1],['K',6,5,2,1],['K',20,5,2,1],['K',4,6,2,1],['K',22,6,2,1],['K',3,7,1,11],['K',24,7,1,11],['K',3,18,22,1],
+   ['L',8,5,12,1],['B',6,6,16,1],['B',4,7,20,11],['L',8,6,4,1],['L',4,7,3,1],['L',4,8,1,7],['N',4,16,20,2],['N',22,7,2,9],
+   ['G',8,12,16,1],['Y',8,13,16,1],['K',7,6,1,12],['G',5,10,2,1],['K',23,14,2,2]])+'</g>'+
+ '<g class="flag">'+R([['K',25,3,1,13],['K',26,3,5,4],['G',26,4,4,2]])+'</g>'+
+ '<g class="letter">'+R([['K',11,-7,10,7],['E',12,-6,8,5],['K',12,-6,1,1],['K',13,-5,1,1],['K',14,-4,1,1],['K',19,-6,1,1],['K',18,-5,1,1],['K',17,-4,1,1],['G',15,-4,2,2]])+'</g>'+
+ R([['G',5,-4,1,1],['G',4,-3,1,1]]).replace(/<rect/g,'<rect class="spark"')+
+ R([['G',28,-6,1,1],['G',30,-3,1,1],['G',1,2,1,1]]).replace(/<rect/g,'<rect class="spark"');
+
+const envIcon=`<svg viewBox="0 0 9 7">${R([['K',0,0,9,7],['G',1,1,7,5],['K',1,1,1,1],['K',2,2,1,1],['K',3,3,1,1],['K',4,4,1,1],['K',5,3,1,1],['K',6,2,1,1],['K',7,1,1,1]])}</svg>`;
+const stamp=`<svg class="stamp" viewBox="0 0 10 12">${R([['K',0,0,10,12],['G',1,1,8,10],['B',2,2,6,8],['G',3,3,4,1],['G',6,4,1,1],['G',5,5,1,1],['G',4,6,1,1],['G',3,7,1,1],['G',3,8,4,1]])}</svg>`;
+const seal=`<svg class="seal" viewBox="0 0 9 8">${R([['K',1,0,3,1],['K',5,0,3,1],['K',0,1,1,3],['K',8,1,1,3],['K',4,1,1,1],['G',1,1,3,3],['G',5,1,3,3],['G',4,2,1,3],['K',1,4,1,1],['K',7,4,1,1],['G',2,4,5,1],['K',2,5,1,1],['K',6,5,1,1],['G',3,5,3,1],['K',3,6,1,1],['K',5,6,1,1],['G',4,6,1,1],['K',4,7,1,1]])}</svg>`;
+
+let who=null, cards=[], read=new Set(), cur=0;
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+document.querySelectorAll('[data-to]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.to)));
+$('go').addEventListener('click',()=>show('who'));
+
+$('names').innerHTML=S.map((s,i)=>`<button class="btn ghost name" data-i="${i}">${envIcon}<span>${esc(s.name.toUpperCase())}</span></button>`).join('');
+$('names').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;who=S[+b.dataset.i];
+  $('hi').textContent=`HI, ${who.name.toUpperCase()}!`;$('pwsub').textContent='You have mail! Enter your secret password to open it.';
+  $('pass').value='';$('err').textContent='';$('load').classList.remove('on');show('pw');setTimeout(()=>$('pass').focus(),50)});
+
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function fetchData(id){
+  const r=await fetch(`data/${id}.json`);if(!r.ok)throw new Error('net');
+  const len=+r.headers.get('Content-Length')||0, rd=r.body&&r.body.getReader?r.body.getReader():null;
+  if(!rd)return r.json();
+  const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    $('loadtxt').textContent=`DOWNLOADING... ${Math.round(got/1024)} KB`;
+    $('bar').style.width=(len?Math.min(95,got/len*95):Math.min(90,got/18000))+'%'}
+  return JSON.parse(await new Blob(parts).text());
+}
+const cache={};
+async function unlock(id,pw){
+  const d=cache[id]||(cache[id]=await fetchData(id));
+  $('loadtxt').textContent='DECRYPTING...';$('bar').style.width='97%';
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d.salt),iterations:d.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},key,b64(d.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let busy=false;
+$('pwform').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy||!who)return;busy=true;$('err').textContent='';
+  $('load').classList.add('on');$('loadtxt').textContent='DIALING UP...';$('bar').style.width='4%';
+  try{const imgs=await unlock(who.id,$('pass').value);$('bar').style.width='100%';openInbox(imgs)}
+  catch(x){$('load').classList.remove('on');
+    $('err').textContent=x.message==='net'?'CONNECTION LOST. Check your internet and try again.':'ACCESS DENIED. That password does not match. Try again!';
+    const f=$('pwform');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('pass').select()}
+  busy=false});
+
+function openInbox(imgs){
+  cards.forEach(u=>URL.revokeObjectURL(u));
+  cards=imgs.map(s=>URL.createObjectURL(new Blob([b64(s)],{type:'image/jpeg'})));
+  read=new Set();cur=0;
+  $('inboxt').textContent=`INBOX: ${who.name.toUpperCase()}`;
+  $('track').innerHTML=cards.map((u,i)=>`<div class="slide"><div class="stage" tabindex="0" role="button" data-i="${i}" aria-label="Postcard ${i+1}, sealed. Tap to open.">
+    <div class="env back-env"></div>
+    <div class="card"><img src="${u}" alt="Postcard ${i+1} for ${esc(who.name)}"></div>
+    <div class="env front"><div class="to px">TO: ${esc(who.name.toUpperCase())}<span>postcard ${i+1} of ${cards.length}</span></div>${stamp}</div>
+    <div class="flap"></div>${seal}<div class="tap px">TAP TO OPEN</div></div></div>`).join('');
+  $('dots').innerHTML=cards.map((_,i)=>`<button class="dot" data-i="${i}" aria-label="Go to postcard ${i+1}"></button>`).join('');
+  show('mail');$('track').scrollLeft=0;update();
+}
+function openCard(i){
+  const st=$('track').querySelectorAll('.stage')[i];if(!st)return;
+  if(read.has(i)){$('zimg').src=cards[i];$('zimg').alt=`Postcard ${i+1}, full size`;$('zoom').classList.add('on');$('zclose').focus();return}
+  read.add(i);st.setAttribute('aria-label',`Postcard ${i+1}, open. Tap to view full size.`);
+  if(reduce){st.classList.add('s1','s2','s3')}
+  else{st.classList.add('s1');setTimeout(()=>st.classList.add('s2'),300);setTimeout(()=>st.classList.add('s3'),1150)}
+  update();
+}
+function go(i){i=Math.max(0,Math.min(cards.length-1,i));const t=$('track');t.scrollTo({left:i*t.clientWidth,behavior:reduce?'auto':'smooth'});cur=i;update()}
+function update(){
+  $('count').textContent=`${cur+1} / ${cards.length}`;$('prev').disabled=cur===0;$('next').disabled=cur===cards.length-1;
+  $('dots').querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('read',read.has(i));d.classList.toggle('cur',i===cur)});
+  $('done').textContent=read.size===cards.length&&cards.length?'* ALL MAIL READ! TAP A CARD TO ZOOM *':'';
+}
+$('track').addEventListener('click',e=>{const s=e.target.closest('.stage');if(s)openCard(+s.dataset.i)});
+$('track').addEventListener('keydown',e=>{const s=e.target.closest('.stage');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCard(+s.dataset.i)}});
+let st;$('track').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const t=$('track'),i=Math.round(t.scrollLeft/t.clientWidth);if(i!==cur){cur=i;update()}},80)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+$('dots').addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(d)go(+d.dataset.i)});
+addEventListener('keydown',e=>{
+  if($('zoom').classList.contains('on')){if(e.key==='Escape')closeZoom();return}
+  if(!$('mail').classList.contains('on')||e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}});
+addEventListener('resize',()=>{if(cards.length)$('track').scrollLeft=cur*$('track').clientWidth});
+const closeZoom=()=>{$('zoom').classList.remove('on')};
+$('zclose').addEventListener('click',closeZoom);$('zoom').addEventListener('click',e=>{if(e.target.id==='zoom')closeZoom()});
+$('logout').addEventListener('click',()=>{cards.forEach(u=>URL.revokeObjectURL(u));cards=[];$('track').innerHTML='';who=null;show('home')});
+}
+</script>
+</body>
+</html>
